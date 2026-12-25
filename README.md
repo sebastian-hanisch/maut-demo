@@ -10,8 +10,8 @@ Drittes Stück der **Spieltheorie-&-Mechanism-Design-Linie** der "Konzepte"-Reih
 ## Warum dieses Problem
 
 Im Braess-Netz wählen alle Lkw die Abkürzung – und alle brauchen länger. Eine **Maut** kann das ändern: Sie rechnet jedem Lkw die Kosten ein, die er anderen aufbürdet
-(die **Externalität**, Pigou 1920). Wer eine volle Kante nutzt, verlängert die Fahrzeit aller anderen dort. Zahlt er genau diese Mehrzeit als **Grenzkosten-Maut**, deckt sich sein Eigennutz
-mit dem Gesamtnutzen (für Netzwerke: Beckmann/McGuire/Winsten 1956).
+(die **Externalität**; Pigou 1920, S. 194, zeigt am Beispiel zweier Straßen, dass eine passende Abgabe auf eine davon den Verkehr verbessert). Wer eine volle Kante nutzt, verlängert die Fahrzeit aller anderen dort. Zahlt er genau diese Mehrzeit als **Grenzkosten-Maut**, deckt sich sein Eigennutz
+mit dem Gesamtnutzen. Bei stetig verteiltem Verkehr führt diese Maut zum optimalen Gleichgewicht (Beckmann/McGuire/Winsten 1956, hier zitiert nach Paccagnan u. a., arXiv 1911.09806); mit ganzen Lkw ist das Optimum zwar ein Gleichgewicht, aber nicht immer das einzige (siehe Befunde).
 
 ## Modell
 
@@ -31,7 +31,7 @@ ein Lkw $i$ am Tor $g$ zahlt $\lambda\, b_g\, w_i\,(n_g - 1)$.
   Spiels mit Maut, das Optimum immer ein Gleichgewicht und Best-Response endet in einem lokalen Minimum der Summe. Die Identität wird im Netz und im Torwahl-Spiel (auch mit verschieden großen Lkw) numerisch über je 300 Zufallszüge geprüft.
 - **Gleichgewichte** werden aus der Definition aufgezählt (nicht aus der Dynamik); ein Test prüft die Zähltupel-Fassung gegen die Einzel-Lkw-Fassung über alle $3^5$ Zuordnungen, mit und ohne Maut.
 - **Gezielte Suche** nach schlechten Torwahl-Instanzen wie in poa-braess-demo (200 Zufallsinstanzen, dann 3000 Hill-Climbing-Schritte), hier auch für das Spiel mit Maut.
-- **Literatur** (per Recherche geprüft, hier nicht nachgebaut): für Spiele mit endlich vielen, verschieden großen Spielern gibt es weiterführende Arbeiten, etwa Fotakis/Spirakis 2007 (Cost-Balancing-Tolls).
+- **Literatur** (hier nicht nachgebaut): Cost-Balancing-Tolls (Fotakis/Spirakis, *Internet Mathematics* 5(4), 343–363, 2008) sind für atomare Netzwerk-Stauspiele mit **gleich großen** Spielern und gemeinsamem Start und Ziel entworfen: Sie machen das Optimum zu einem reinen Gleichgewicht, in serien-parallelen Netzen mit steigenden Verzögerungen zum im Wesentlichen einzigen. Für verschieden große Spieler mit linearen Verzögerungen nennt dieselbe Quelle Mauten von Caragiannis u. a., die den Preis der Anarchie auf 2 senken. Beides nach D. Fotakis, *A Selective Tour through Congestion Games* (2015), Abschnitt 5.2; die Originalarbeiten sind hier nicht gelesen.
 
 ## Befunde (gemessen, keine Behauptungen)
 
@@ -39,9 +39,9 @@ ein Lkw $i$ am Tor $g$ zahlt $\lambda\, b_g\, w_i\,(n_g - 1)$.
 |---|---|---|
 | Stellt die Grenzkosten-Maut das Optimum her? | Im Braess-Netz ja, für jede der 36 gerechneten Umweg-Längen (20 Lkw, $c/(b\,n)$ von 0,25 bis 2,0): das schlechteste Gleichgewicht mit Maut ist ein Optimum. Standardfall (12 Lkw): 9,0 statt 12,0 min. Die Fahrzeit sinkt für $c/(b\,n)$ von 0,55 bis 1,90; bei sehr langen Umwegen ist die Abkürzung schon ohne Maut optimal. | `test_marginal_toll_reaches_the_optimum_for_every_umweg_time_but_seldom_pays_off`, `test_standardfall_numbers` |
 | Was kostet das die Lkw? | Fahrzeit plus gezahlte Maut liegt nur bei einer der 36 Umweg-Längen unter dem Wert ohne Maut ($c = b\,n$: 19,5 statt 20 min je Lkw). Sonst zahlen die Lkw mindestens so viel, wie sie an Zeit sparen (bei $c = 0{,}95\,b\,n$ genau so viel) – solange die Einnahmen nicht zurückverteilt werden (Standardfall: 2,5 min Maut je Lkw; bei $c = 2\,b\,n$ ändert die Maut die Fahrzeit nicht und kostet 19 min je Lkw). | dito, `test_ohne_nutzen_numbers` |
-| Wie hoch muss die Maut sein? | Der Faktor 1 reicht (15,0 statt 20,0 min bei 20 Lkw); der halbe Faktor lässt 3 % liegen. Ein zu hoher Faktor schadet der Fahrzeit hier nicht, kostet aber: 13,5 statt 4,5 min je Lkw beim Faktor 3. | `test_marginal_toll_level_sweep`, `test_zu_niedrig_numbers` |
-| Reicht eine feste Maut nur auf der Abkürzung? | Ja, ab $\tau = 0{,}5\,b\,n$ ist die Fahrzeit optimal – und dann nutzt niemand die Abkürzung, die Einnahmen sind null. Die höchsten Einnahmen (1,25 min je Lkw) gibt es bei $\tau = 0{,}25\,b\,n$, wo die Fahrzeit noch 8,3 % über dem Optimum liegt: die wirksamste Maut bringt kein Geld ein. Im Standardfall (12 Lkw, $\tau = 0{,}4\,b\,n$): 9,1 min bei 0,4 min Maut je Lkw. | `test_shortcut_toll_sweep_and_the_revenue_hump`, `test_feste_maut_numbers` |
-| Reicht die Grenzkosten-Maut im Torwahl-Spiel? | Bei einheitlichen Lkw-Größen ja: in allen 200 Instanzen ist jedes Gleichgewicht ein Optimum (ohne Maut: Preis der Anarchie im Mittel 1,027, Maximum 1,172). Bei gemischten Größen nur begrenzt: im Mittel 1,048 statt 1,059, Maximum 1,125 statt 1,177, und nur 3,5 % der Instanzen werden exakt optimal. Das Optimum ist zwar immer ein Gleichgewicht mit Maut, aber nicht das einzige – die Summe der Wartezeiten hat bei verschieden großen Lkw lokale Minima. | `test_uniform_sizes_toll_makes_every_equilibrium_optimal`, `test_mixed_sizes_toll_helps_only_a_little` |
+| Wie hoch muss die Maut sein? | Bei $c = b\,n$ reicht der Faktor 1 (15,0 statt 20,0 min bei 20 Lkw); der halbe Faktor lässt 3 % liegen, und ein zu hoher Faktor schadet der Fahrzeit nicht, kostet aber: 13,5 statt 4,5 min je Lkw beim Faktor 3. Bei längeren Umwegen kann ein zu hoher Faktor auch die Fahrzeit verschlechtern (bei $c = 1{,}5\,b\,n$ hebt Faktor 2 sie von 18,75 auf 20,0 min). | `test_marginal_toll_level_sweep`, `test_zu_niedrig_numbers` |
+| Reicht eine feste Maut nur auf der Abkürzung? | Ja, ab $\tau = 0{,}5\,b\,n$ ist die Fahrzeit optimal – und dann nutzt niemand die Abkürzung, die Einnahmen sind null. Die höchsten Einnahmen (1,25 min je Lkw) gibt es bei $\tau = 0{,}25\,b\,n$, wo die Fahrzeit noch 8,3 % über dem Optimum liegt: die feste Maut, die das Optimum erreicht, bringt kein Geld ein. Im Standardfall (12 Lkw, $\tau = 0{,}4\,b\,n$): 9,1 min bei 0,4 min Maut je Lkw. | `test_shortcut_toll_sweep_and_the_revenue_hump`, `test_feste_maut_numbers` |
+| Reicht die Grenzkosten-Maut im Torwahl-Spiel? | Bei einheitlichen Lkw-Größen ja: in allen 200 Instanzen ist jedes Gleichgewicht ein Optimum (ohne Maut: Preis der Anarchie im Mittel 1,027, Maximum 1,172). Bei gemischten Größen nur begrenzt: im Mittel 1,048 statt 1,059, Maximum 1,125 statt 1,177, und nur 3,5 % der Instanzen werden exakt optimal. In 23 der 200 Instanzen ist das schlechteste Gleichgewicht mit Maut sogar schlechter als ohne (in 122 besser, in 55 gleich). Das Optimum ist zwar immer ein Gleichgewicht mit Maut, aber nicht das einzige – die Summe der Wartezeiten hat bei verschieden großen Lkw lokale Minima. | `test_uniform_sizes_toll_makes_every_equilibrium_optimal`, `test_mixed_sizes_toll_helps_only_a_little` |
 | Und im schlimmsten Fall? | Die gezielte Suche findet mit Maut 1,36 statt 1,62 ohne Maut (gemischte Größen); bei einheitlichen Größen 1,00. Das sind Ergebnisse dieser Suche, keine bewiesenen Grenzen. | `test_targeted_search_with_toll_stays_below_the_search_without_toll` |
 
 ## Ehrliche Grenzen
@@ -50,7 +50,8 @@ ein Lkw $i$ am Tor $g$ zahlt $\lambda\, b_g\, w_i\,(n_g - 1)$.
 |---|---|---|
 | **Alle Lkw sind gleich groß und gleich zeitempfindlich** | Bei verschieden großen Lkw reicht die Grenzkosten-Maut nicht für das Optimum (siehe oben). Verschieden zeitempfindliche Fahrer sind nicht abgebildet; dafür braucht es andere Maut-Konzepte. | – |
 | **Die Maut wird von der Zentrale gesetzt** | Wer die Maut setzt, muss Last und Kosten der anderen kennen. Eine Behörde mit vollständiger Information ist eine Modellannahme. | Kostenteilung (Shapley) |
-| **Einnahmen sind ein Nullsummen-Transfer** | Ohne Rückverteilung verlieren die Lkw im Mittel; ob und wie zurückverteilt wird, ist eine politische, keine algorithmische Frage. | – |
+| **Einnahmen sind ein Nullsummen-Transfer** | Ohne Rückverteilung stehen die Lkw in 35 der 36 gerechneten Umweg-Längen (20 Lkw) mit Fahrzeit plus Maut nicht besser da als ohne Maut; ob und wie zurückverteilt wird, ist eine politische, keine algorithmische Frage. | – |
+| **Das Netz ist vorgegeben (Braess, Torwahl)** | Gleich große Lkw allein genügen nicht für jedes Stauspiel: Für atomare Stauspiele mit affinen Kosten geben Paccagnan u. a. (arXiv 1911.09806, Tabelle 1) als schlechtesten Preis der Anarchie mit Grenzkosten-Maut 3 an, ohne Maut 2,5. | Eigens entworfene Mauten |
 | **Jeder kennt Fahrzeiten und Maut und reagiert perfekt** | Ohne dieses Wissen bleibt nur Lernen aus der eigenen Erfahrung. | No-Regret-Lernen |
 | **Alle entscheiden gleichzeitig, keiner legt sich fest** | Ein Anführer, der sich zuerst festlegt, lenkt das Ergebnis auch ohne Maut. | Stackelberg |
 
@@ -83,7 +84,7 @@ einheitliche Lkw → jedes Gleichgewicht optimal, AppTest-Rauchtests (jedes Pres
 
 - Beliebige Netze und nicht-affine Fahrzeiten (wie poa-braess-demo).
 - Verschieden zeitempfindliche Fahrer und darauf zugeschnittene Maut-Konzepte.
-- Optimale Maut für gewichtete Spiele (Cost-Balancing-Tolls und Nachfolger).
+- Cost-Balancing-Tolls (für gleich große Spieler) und Maut-Konzepte für verschieden große Lkw.
 - Kostenteilung als Mechanism-Design-Zwilling der Maut (späteres Stück der Linie).
 - Ein PDF-Export – wie bei den anderen Konzepte-Demos dieses Portfolios nicht Teil der Linie.
 

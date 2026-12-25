@@ -65,7 +65,7 @@ with st.expander("So funktioniert die Maut", expanded=True):
 2. **Grenzkosten-Maut.** Auf jeder lastabhängigen Kante zahlt ein Lkw *Faktor · b · (Last − 1)*: die Mehrfahrzeit, die er den anderen Lkw dort aufbürdet. Bei Faktor 1 ist die Summe der Fahrzeiten
    ein exaktes Potenzial des Spiels mit Maut - jeder Wechsel ändert (Fahrzeit + Maut) des Wechslers um genau die Änderung der Summe. Wer sich nur selbst verbessert, verbessert also das Ganze.
 3. **Feste Maut auf der Abkürzung.** Eine einzige Gebühr an einer Stelle statt lastabhängiger Preise überall - einfacher, aber nur so gut wie ihre Höhe.
-4. **Rückverteilung.** Die Einnahmen verschwinden nicht: Werden sie gleichmäßig zurückgegeben, bleibt netto nur die Fahrzeit. Ohne Rückgabe kommt zur Fahrzeit die Maut dazu.
+4. **Rückverteilung.** Die Einnahmen verschwinden nicht: Werden sie gleichmäßig zurückgegeben, bleibt netto im Mittel nur die Fahrzeit, sofern die Lkw die Rückgabe bei der Wegwahl nicht mitrechnen (die Demo rechnet sie nicht mit). Ohne Rückgabe kommt zur Fahrzeit die Maut dazu.
         """
     )
 
@@ -194,7 +194,7 @@ else:
     st.warning(f"⚠️ Diese Maut ändert die Fahrzeit im schlechtesten Gleichgewicht nicht ({de(worst_toll)} min), kostet aber im Schnitt {de(worst_toll_paid)} min je Lkw.")
 if mode != "none" and total_toll > worst_free + 1e-9:
     st.caption(f"Ohne Rückverteilung der Einnahmen liegen die Lkw im schlechtesten Gleichgewicht bei Fahrzeit plus Maut über dem Wert ohne Maut ({de(total_toll)} statt {de(worst_free)} min). "
-               "Bei gleichmäßiger Rückgabe bleibt netto die Fahrzeit.")
+               "Bei gleichmäßiger Rückgabe bleibt netto im Mittel die Fahrzeit, sofern die Rückgabe die Wegwahl nicht beeinflusst.")
 
 st.markdown("**Alle Gleichgewichte mit dieser Maut** (Vollaufzählung der Zähltupel Lkw je Weg)")
 st.dataframe(
@@ -246,11 +246,12 @@ if st.session_state.get("levels_on"):
     s_opt = next(r for r in rows_s if abs(r["time"] - r["opt_time"]) < 1e-9)
     s_rev = max(rows_s, key=lambda r: r["toll_paid"])
     st.warning(
-        f"**Befund:** Bei der Grenzkosten-Maut erreicht schon der Faktor {de(first_opt['lam'], 2)} das Optimum ({de(first_opt['opt_time'])} min). Der halbe Faktor lässt {pct(half['time'] / half['opt_time'] - 1)} liegen; "
-        f"ein zu hoher Faktor schadet der Fahrzeit hier nicht, kostet aber: beim Faktor {de(top['lam'], 0)} zahlt jeder Lkw {de(top['toll_paid'])} statt {de(first_opt['toll_paid'])} min. "
+        f"**Befund:** Bei der Grenzkosten-Maut (c = b·n) erreicht schon der Faktor {de(first_opt['lam'], 2)} das Optimum ({de(first_opt['opt_time'])} min). Der halbe Faktor lässt {pct(half['time'] / half['opt_time'] - 1)} liegen; "
+        f"ein zu hoher Faktor schadet der Fahrzeit bei diesem c nicht, kostet aber: beim Faktor {de(top['lam'], 0)} zahlt jeder Lkw {de(top['toll_paid'])} statt {de(first_opt['toll_paid'])} min. "
+        "Bei längeren Umwegen kann ein zu hoher Faktor auch die Fahrzeit verschlechtern (bei c = 1,5 · b·n hebt Faktor 2 sie von 18,75 auf 20,0 min). "
         f"Die feste Maut auf der Abkürzung erreicht das Optimum ab τ = {de(s_opt['tau_rel'], 2)} · b·n - und dann nutzt niemand die Abkürzung mehr, die Einnahmen sind {de(s_opt['toll_paid'])} min je Lkw. "
         f"Die höchsten Einnahmen ({de(s_rev['toll_paid'], 2)} min je Lkw) gibt es bei τ = {de(s_rev['tau_rel'], 2)} · b·n, wo die Fahrzeit noch {pct(s_rev['time'] / s_rev['opt_time'] - 1)} über dem Optimum liegt: "
-        "die wirksamste Maut bringt kein Geld ein."
+        "die feste Maut, die das Optimum erreicht, bringt kein Geld ein."
     )
 
 st.markdown("---")
@@ -271,7 +272,8 @@ if st.session_state.get("gates_on"):
     st.warning(
         f"**Befund:** Bei einheitlichen Lkw-Größen macht die Grenzkosten-Maut jedes Gleichgewicht zum Optimum: in {pct(g_uniform['share_exact'])} der Instanzen Preis der Anarchie genau 1 "
         f"(ohne Maut im Mittel {de(g_uniform['free_mean'], 3)}, Maximum {de(g_uniform['free_max'], 3)}). Bei gemischten Größen wirkt sie nur begrenzt: im Mittel {de(g_mixed['tolled_mean'], 3)} statt {de(g_mixed['free_mean'], 3)}, "
-        f"Maximum {de(g_mixed['tolled_max'], 3)} statt {de(g_mixed['free_max'], 3)}, und nur {pct(g_mixed['share_exact'])} der Instanzen werden exakt optimal. Das Optimum ist zwar immer ein Gleichgewicht mit Maut "
+        f"Maximum {de(g_mixed['tolled_max'], 3)} statt {de(g_mixed['free_max'], 3)}, und nur {pct(g_mixed['share_exact'])} der Instanzen werden exakt optimal. "
+        f"In {int((g_mixed['tolled'] > g_mixed['free'] + 1e-9).sum())} der {len(g_mixed['free'])} Instanzen ist das schlechteste Gleichgewicht mit Maut sogar schlechter als ohne. Das Optimum ist zwar immer ein Gleichgewicht mit Maut "
         f"({pct(g_mixed['opt_is_toll_ne'])} der Instanzen), aber nicht das einzige - die Summe der Wartezeiten hat bei verschieden großen Lkw lokale Minima. "
         f"Die gezielte Suche findet mit Maut {de(s_toll['best'], 2)} statt {de(s_free['best'], 2)} ohne Maut. Die Maut kostet dabei im Mittel {de(g_mixed['toll_per_truck_mean'])} min je Lkw (gemischt)."
     )
@@ -287,7 +289,8 @@ st.markdown(
 |---|---|---|
 | **Alle Lkw sind gleich groß und gleich zeitempfindlich** | Bei verschieden großen Lkw reicht die Grenzkosten-Maut nicht für das Optimum (Experiment oben). Verschieden zeitempfindliche Fahrer (Zeit ist ihnen verschieden viel wert) sind hier nicht abgebildet; dafür braucht es andere Maut-Konzepte. | - |
 | **Die Maut wird von der Zentrale gesetzt** | Wer die Maut setzt, muss die Kosten der anderen kennen: Last und Preise je Kante. Eine Behörde mit vollständiger Information ist eine Modellannahme. | Kostenteilung (Shapley) |
-| **Einnahmen sind ein Nullsummen-Transfer** | Ohne Rückverteilung verlieren die Lkw im Mittel; ob und wie zurückverteilt wird, ist eine politische, keine algorithmische Frage. | - |
+| **Einnahmen sind ein Nullsummen-Transfer** | Ohne Rückverteilung stehen die Lkw in 35 der 36 gerechneten Umweg-Längen (20 Lkw) mit Fahrzeit plus Maut nicht besser da als ohne Maut; ob und wie zurückverteilt wird, ist eine politische, keine algorithmische Frage. | - |
+| **Das Netz ist vorgegeben (Braess, Torwahl)** | Gleich große Lkw allein genügen nicht für jedes Stauspiel: Für atomare Stauspiele mit affinen Kosten geben Paccagnan u. a. (arXiv 1911.09806, Tabelle 1) als schlechtesten Preis der Anarchie mit Grenzkosten-Maut 3 an, ohne Maut 2,5. | Eigens entworfene Mauten |
 | **Jeder kennt Fahrzeiten und Maut und reagiert perfekt** | Ohne dieses Wissen bleibt nur Lernen aus der eigenen Erfahrung. | **No-Regret-Lernen** |
 | **Alle entscheiden gleichzeitig, keiner legt sich fest** | Ein Anführer, der sich zuerst festlegt, lenkt das Ergebnis auch ohne Maut. | **Stackelberg** |
 """
@@ -316,7 +319,8 @@ gilt das nicht.
 
 **Feste Maut.** Auf der Abkürzung: alle Lkw auf $P_3$ sind Gleichgewicht genau dann, wenn $2bn + e + \tau \le bn + c$, also für $\tau \le c - bn - e$. Beim klassischen Netz ($c = bn$, $e = 0$) bricht schon jede Maut $\tau > 0$ dieses Gleichgewicht; wie weit die Fahrzeit sinkt, zeigt das Experiment.
 
-Literatur: Pigou 1920 (Grenzkosten-Preise), Beckmann/McGuire/Winsten 1956 (Netzwerke); für Spiele mit endlich vielen, verschieden großen Spielern Fotakis/Spirakis 2007 (Cost-Balancing-Tolls) - hier nicht nachgebaut.
+Literatur: Pigou 1920, S. 194 (Abgabe auf eine von zwei Straßen); Beckmann/McGuire/Winsten 1956 (stetiger Verkehr, zitiert nach Paccagnan u. a., arXiv 1911.09806). Cost-Balancing-Tolls (Fotakis/Spirakis 2008) gelten für gleich große Spieler mit gemeinsamem Start und Ziel
+(nach D. Fotakis, A Selective Tour through Congestion Games, 2015, Abschnitt 5.2) - hier nicht nachgebaut.
 
 Implementiert in `maut_network.py` (Netz, Maut, Gleichgewichte, Best-Response), `maut_gates.py` (Torwahl-Vehikel mit Maut, Vollaufzählung), `maut_evaluation.py` (Experimente).
         """

@@ -112,6 +112,18 @@ def test_mixed_sizes_toll_helps_only_a_little():
     assert r["tolled_max"] < r["free_max"] and r["share_exact"] < 0.15 and 1.5 < r["toll_per_truck_mean"] < 4.5
 
 
+def test_toll_makes_the_worst_equilibrium_worse_in_some_mixed_instances():
+    r = E.gates_toll_experiment("mixed")
+    worse = int((r["tolled"] > r["free"] + 1e-9).sum())
+    better = int((r["tolled"] < r["free"] - 1e-9).sum())
+    assert (worse, better, len(r["free"]) - worse - better) == (23, 122, 55)
+
+
+def test_too_high_a_factor_raises_the_travel_time_for_longer_umwege():
+    rows = {r["lam"]: r for r in E.lambda_experiment(c_rel=1.5)}
+    assert rows[1.0]["time"] == pytest.approx(18.75) and rows[2.0]["time"] == pytest.approx(20.0)
+
+
 def test_targeted_search_with_toll_stays_below_the_search_without_toll():
     free, tolled = E.gates_toll_search(True, lam=0.0), E.gates_toll_search(True, lam=1.0)
     assert 1.45 < free["best"] < 1.9 and 1.15 < tolled["best"] < free["best"] - 0.1
