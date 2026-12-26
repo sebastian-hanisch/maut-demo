@@ -53,6 +53,17 @@ aufbürdet (die **Externalität**). Wer eine volle Kante nutzt, verlängert die 
 dem Gesamtnutzen. Die Demo zeigt, was das im Braess-Netz und im Torwahl-Spiel bewirkt, was es kostet und wo es nicht reicht.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/maut-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Wählt jeder Lkw für sich den schnellsten Weg, bremst er oft andere mit, ohne es zu merken. Eine **Maut** kann das ausgleichen: Wer eine Strecke nutzt, die mit jedem Wagen langsamer wird, zahlt so viel, wie er die anderen zusätzlich an Zeit kostet. Dann lohnt sich für den Einzelnen ein Wechsel genau dann, wenn er auch die Summe aller Fahrzeiten senkt. Die Demo zeigt das an einem kleinen Straßennetz mit Abkürzung und an einem Spiel, in dem Lkw ein Tor wählen. Der Haken: Ohne Rückzahlung des Geldes stehen die Fahrer oft nicht besser da als vorher. Sind die Lkw verschieden groß, führt die Maut nur noch selten sicher zur besten Aufteilung. Es ist ein vereinfachtes Modell mit erfundenen Zahlen.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/maut-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Drittes Stück der Linie \"Spieltheorie & Mechanism Design\" der \"Konzepte\"-Reihe, Nachfolger von **poa-braess-demo**: dort ging es darum, wie schlecht das Gleichgewicht sein kann - hier darum, "
     "wie ein Preis es verbessert. Die Maut ist ein Eingriff von außen; Eigennutz und volle Information der Lkw bleiben Modellannahmen."
@@ -303,6 +314,28 @@ st.caption(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/maut-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind ein Netz aus Kanten mit Fahrzeiten, die linear mit der Zahl der Lkw steigen können, eine Zahl gleicher Lkw und eine Mautregel. Gesucht sind die Gleichgewichte, in denen jeder Lkw nach Fahrzeit plus Maut den für ihn besten Weg hat, und die Summe der Fahrzeiten in ihnen.
+
+| Symbol | Bedeutung |
+|---|---|
+| $a_e$, $b_e$ | feste Fahrzeit und Zuschlag je Lkw der Kante $e$ |
+| $x_e$ | Zahl der Lkw auf der Kante $e$ |
+| $b$, $c$ | Zuschlag der beiden lastabhängigen Kanten, feste Fahrzeit der Umwege |
+| $e$ | als Index eine Kante; in der Bedingung zur festen Maut die feste Fahrzeit der Abkürzung |
+| $n$ | Zahl der Lkw |
+| $T_p$, $\tau_p$ | Fahrzeit und Maut des Weges $p$ |
+| $\tau_e$, $\lambda$ | Grenzkosten-Maut auf der Kante $e$ und Faktor darauf |
+| $\tau$ | feste Maut auf der Abkürzung |
+| $SC$ | Summe der Fahrzeiten aller Lkw |
+| $w_i$, $n_g$, $b_g$ | Größe des Lkw $i$, Zahl der Lkw am Tor $g$, Zuschlag des Tors |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/maut-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Wahrgenommene Kosten.** Weg $p$ mit Fahrzeit $T_p(x)$ (Summe der Kantenzeiten $a_e + b_e x_e$) und Maut $\tau_p(x)$: Lkw wählen den Weg mit kleinster Summe $T_p(x) + \tau_p(x)$.
